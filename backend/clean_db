@@ -1,0 +1,17 @@
+import asyncio
+from sqlalchemy import text
+from database import SessionLocal, engine
+import models
+
+async def clean_db():
+    async with SessionLocal() as db:
+        # Delete all teams and members
+        await db.execute(text("TRUNCATE TABLE team_members RESTART IDENTITY CASCADE"))
+        await db.execute(text("TRUNCATE TABLE teams RESTART IDENTITY CASCADE"))
+        # Delete all users except admin
+        await db.execute(text("DELETE FROM users WHERE email != 'admin@example.com'"))
+        await db.commit()
+        print("Database cleaned. Only admin@example.com remains.")
+
+if __name__ == "__main__":
+    asyncio.run(clean_db())
